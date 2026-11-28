@@ -315,6 +315,13 @@ function nextDueText(){const ds=Object.values(REV).map(v=>v.due);if(!ds.length)r
 const POOL=[...new Set(UNITS.flatMap(x=>x.words.map(w=>w[0])).join('').replace(/[^가-힣]/g,'').split(''))];
 const playDialog=async u=>{Sound.stop();const my=token;for(let i=0;i<u.dialog.length;i++){if(token!==my)return;await Sound.play(did(u,i),u.dialog[i][1],u.dialog[i][0]);await wait(300);}};
 function qOf(ref){
+  if(ref.t==='v'||ref.t==='vp'){
+    const c=VOCAB.find(x=>x.id===ref.u);if(!c)return null;const w=c.words[ref.i];if(!w)return null;
+    const others=c.words.filter((x,k)=>k!==ref.i&&x[1]!==w[1]).map(x=>x[0]);
+    const o=shuffle([w[0],...shuffle(others).slice(0,3)]), label='단어장 · '+c.name;
+    if(ref.t==='v')return {kind:'mcq',skill:'듣기',label,prompt:'듣고 알맞은 단어를 고르세요.',o,a:o.indexOf(w[0]),play:()=>Sound.play(vid(c,ref.i),w[0],'F'),playLabel:'단어 듣기',autoplay:true};
+    return {kind:'mcq',skill:'읽기',label,context:`<div class="qpic">${pic(w[1])}${w[2]?`<small>${esc(w[2])}</small>`:''}</div>`,prompt:'그림에 맞는 단어를 고르세요.',o,a:o.indexOf(w[0])};
+  }
   const u=UNITS.find(x=>x.id===ref.u);if(!u)return null;
   const i=ref.i, label=(UNITS.indexOf(u)+1)+'과 '+u.title;
   if(ref.t==='g'){const items=[];u.grammar.forEach(g=>g.q.forEach(x=>items.push(x)));const x=items[i];if(!x)return null;
@@ -439,6 +446,71 @@ function secTest(el,u){
   };
 }
 
+// ---------- 그림 표시: 이모지, 숫자, 색깔 ----------
+const VOCAB=window.VOCAB||[], CARDS=window.CARDS||[];
+const vid=(c,i)=>'v_'+c.id+'_'+pad(i+1);
+function pic(img){
+  if(/^#/.test(img))return `<span class="swatch" style="background:${img}" aria-hidden="true"></span>`;
+  if(/^[0-9,]+$/.test(img))return `<span class="numpic" aria-hidden="true">${esc(img)}</span>`;
+  return `<span class="emo" aria-hidden="true">${img}</span>`;
+}
+
+// ---------- 단어장 ----------
+function words(){
+  $('#app').innerHTML=`<section class="unit-head"><p class="eyebrow">단어장</p><h1>기초 단어</h1><p class="goal">주제를 골라 단어를 듣고, 그림을 보며 익혀요. 퀴즈에서 틀린 단어는 복습에 들어가요.</p></section>
+  <div class="cgrid">${VOCAB.map(c=>`<a class="ccard" href="#words-${c.id}">${pic(c.img)}<b>${esc(c.name)}</b><small>단어 ${c.words.length}개</small></a>`).join('')}</div>`;
+}
+function wordCat(id){
+  const c=VOCAB.find(x=>x.id===id);if(!c){words();return;}
+  $('#app').innerHTML=`<header class="bar"><a href="#words" class="back">← 단어장</a></header>
+  <section class="unit-head"><p class="eyebrow">단어장</p><h1>${esc(c.name)}</h1>${c.note?`<p class="goal">${esc(c.note)}</p>`:''}</section>
+  <div class="row" id="vtools"><button class="btn" data-all>모두 듣기</button><button class="btn primary" data-quiz>단어 퀴즈</button></div>
+  <div class="wgrid vgrid">${c.words.map((w,i)=>`<button class="wcard vcard" data-i="${i}">${pic(w[1])}<span class="vt"><b>${esc(w[0])}</b>${w[2]?`<small>${esc(w[2])}</small>`:''}</span></button>`).join('')}</div>
+  <section id="sec" class="sec"></section>`;
+  const one=async i=>{const b=document.querySelector(`.vcard[data-i="${i}"]`);b.classList.add('on');await Sound.play(vid(c,i),c.words[i][0],'F');b.classList.remove('on');b.classList.add('heard');};
+  document.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{Sound.stop();one(+b.dataset.i);});
+  document.querySelector('[data-all]').onclick=async()=>{Sound.stop();const my=token;for(let i=0;i<c.words.length;i++){if(token!==my)return;await one(i);await wait(300);}};
+  document.querySelector('[data-quiz]').onclick=()=>{
+    Sound.stop();
+    const el=$('#sec');
+    document.querySelector('.vgrid').hidden=true;$('#vtools').hidden=true;
+    const idx=shuffle(c.words.map((_,i)=>i)).slice(0,Math.min(8,c.words.length));
+    const qs=idx.map((i,k)=>{const ref={t:k%2?'v':'vp',u:c.id,i};const q=qOf(ref);q.ref=ref;return q;});
+    runner(el,qs,res=>{
+      const ok=res.filter(r=>r.ok).length;res.filter(r=>!r.ok).forEach(r=>addReview(r.q.ref));
+      el.innerHTML=`<div class="empty-box"><p class="big-score">${ok} / ${res.length}</p><p>${ok===res.length?'모두 맞혔어요!':'틀린 단어는 복습 목록에 넣었어요.'}</p>
+      <div class="row"><button class="btn" data-back>단어 다시 보기</button><button class="btn primary" data-again>다시 풀기</button></div></div>`;
+      el.querySelector('[data-back]').onclick=()=>wordCat(id);
+      el.querySelector('[data-again]').onclick=()=>{wordCat(id);document.querySelector('[data-quiz]').click();};
+      renderNav(location.hash.slice(1));
+    });
+  };
+}
+
+// ---------- 보여주기 카드 ----------
+function cards(){
+  $('#app').innerHTML=`<section class="unit-head"><p class="eyebrow">보여주기 카드</p><h1>보여주기 카드</h1><p class="goal">하고 싶은 말을 눌러 화면을 크게 보여 주세요. 소리로 들려줄 수도 있어요.</p></section>
+  ${CARDS.map(g=>`<section class="tab-sec"><h2 class="sc-h">${pic(g.img)}<span>${esc(g.name)}</span></h2>${g.note?`<p class="muted">${esc(g.note)}</p>`:''}
+  <div class="sclist">${g.items.map((x,i)=>`<button class="scard" data-g="${g.id}" data-i="${i}"><span class="emo" aria-hidden="true">${x[1]}</span><span class="sct"><b>${esc(x[0])}</b><small lang="en">${esc(x[2])}</small></span></button>`).join('')}</div></section>`).join('')}`;
+  document.querySelectorAll('.scard').forEach(b=>b.onclick=()=>showCard(b.dataset.g,+b.dataset.i));
+}
+function showCard(gid,i){
+  const g=CARDS.find(x=>x.id===gid), x=g.items[i], id='c_'+g.id+'_'+pad(i+1), spk=g.id==='staff'?'M':'F';
+  const ov=document.createElement('div');ov.className='overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',x[0]);
+  ov.innerHTML=`<div class="ov-in"><button class="ov-close" data-close>닫기 ✕</button>
+    <span class="ov-emo" aria-hidden="true">${x[1]}</span><p class="ov-text">${esc(x[0])}</p><p class="ov-en" lang="en">${esc(x[2])}</p>
+    <div class="ov-btns"><button class="btn" data-prev${i?'':' disabled'}>이전</button><button class="btn primary" data-say>소리 듣기</button><button class="btn" data-next${i<g.items.length-1?'':' disabled'}>다음</button></div></div>`;
+  document.body.appendChild(ov);
+  const key=e=>{if(e.key==='Escape')close();};
+  const close=()=>{Sound.stop();ov.remove();document.removeEventListener('keydown',key);};
+  document.addEventListener('keydown',key);
+  ov.querySelector('[data-close]').onclick=close;
+  ov.querySelector('[data-say]').onclick=()=>{Sound.stop();Sound.play(id,x[0],spk);};
+  ov.querySelector('[data-prev]').onclick=()=>{close();showCard(gid,i-1);};
+  ov.querySelector('[data-next]').onclick=()=>{close();showCard(gid,i+1);};
+  ov.querySelector('[data-say]').focus();
+}
+
 // ---------- 녹음 대본 ----------
 function script(){
   const groups=[];SCRIPT.forEach(r=>{let g=groups.find(x=>x.name===r.group);if(!g){g={name:r.group,rows:[]};groups.push(g);}g.rows.push(r);});
@@ -462,14 +534,31 @@ function script(){
 }
 
 // ---------- 화면 전환 ----------
+const ICON={
+  home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>',
+  card:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>',
+  book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h13v14H6a2 2 0 0 0-2 2z"/><path d="M4 20V5.5M8 8h7"/></svg>',
+  rev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/></svg>'
+};
+function renderNav(h){
+  const cur=h==='cards'?'cards':h.startsWith('words')?'words':h==='review'?'review':'';
+  const dn=dueKeys().length;
+  $('#tabbar').innerHTML=[['','홈',ICON.home],['cards','보여주기 카드',ICON.card],['words','단어장',ICON.book],['review','복습',ICON.rev]]
+    .map(([k,l,ic])=>`<a href="#${k}" class="${cur===k?'on':''}"${cur===k?' aria-current="page"':''}>${ic}<span>${l}</span>${k==='review'&&dn?`<i class="badge">${dn}</i>`:''}</a>`).join('');
+}
 function route(){
   Sound.stop();if(board){board.destroy();board=null;}
+  document.querySelectorAll('.overlay').forEach(o=>o.remove());
   const h=location.hash.slice(1);
   if(h==='hangul'){if(P&&!hTouched)hSec=P.hangulFirst;hangul();}
   else if(h==='script')script();
   else if(h==='review')review();
+  else if(h==='cards')cards();
+  else if(h==='words')words();
+  else if(h.startsWith('words-'))wordCat(h.slice(6));
   else if(UNITS.some(u=>u.id===h))unit(h);
   else home();
+  renderNav(h);
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
