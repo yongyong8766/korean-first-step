@@ -89,6 +89,7 @@ function home(){
   <footer class="foot">
     <p>모든 단원은 「한국어 표준 교육과정」 1급 성취기준과 국립국어원 초급 어휘를 바탕으로 만들었어요.</p>
     <p>${Sound.recorded()?'':'지금은 기기 음성으로 들려요. 녹음 파일을 넣으면 실제 목소리로 바뀌어요. '}<a href="#script">녹음 대본 보기 (제작용)</a></p>
+    <p><a href="#record">내 학습 기록 보내기</a> · 공부한 기록을 선생님에게 보낼 수 있어요.</p>
   </footer>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.p;P=(P&&P.id===id)?null:PERSONAS.find(p=>p.id===id);
@@ -201,7 +202,7 @@ function unit(id){
   <nav class="chips" id="secs">${SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}" class="${PROG[id]&&PROG[id][s[0]]?'done':''}">${s[1]}</button>`).join('')}</nav>
   <section id="sec" class="sec"></section>
   <nav class="pager">${prev?`<a href="#${prev.id}">← ${idx}과 ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a href="#${next.id}">${idx+2}과 ${esc(next.title)} →</a>`:'<span></span>'}</nav>`;
-  document.querySelectorAll('#secs [data-sec]').forEach(b=>b.onclick=()=>{uSec[id]=b.dataset.sec;Sound.stop();unit(id);});
+  document.querySelectorAll('#secs [data-sec]').forEach(b=>b.onclick=()=>{uSec[id]=b.dataset.sec;Sound.stop();KB.close();unit(id);});
   const el=$('#sec');
   ({words:secWords,dialog:secDialog,grammar:secGrammar,listen:secListen,read:secRead,write:secWrite,culture:secCulture,test:secTest})[sec](el,u);
 }
@@ -224,15 +225,28 @@ function dialogBox(el,u,showText){
 }
 function secDialog(el,u){
   let show=false;
-  const draw=()=>{
+  const draw=shadow=>{
     el.innerHTML=`<p class="scene">${esc(u.place)} · ${esc(u.speakers.M)}(남), ${esc(u.speakers.F)}(여)</p>
-    <div class="row"><button class="btn primary" data-all>대화 듣기</button><button class="btn" data-text>${show?'글 숨기기':'글 보기'}</button></div>
-    <p class="muted">${show?'문장을 누르면 그 문장만 다시 들을 수 있어요.':'먼저 글을 보지 말고 들어 보세요. 그다음에 글을 보면서 다시 들어요.'}</p>`;
+    <div class="row"><button class="btn primary" data-all>대화 듣기</button><button class="btn" data-text>${show?'글 숨기기':'글 보기'}</button><button class="btn" data-shadow>${shadow?'그만하기':'따라 하기'}</button></div>
+    <p class="muted">${shadow?'한 문장을 듣고, 막대가 줄어드는 동안 소리 내어 따라 말해요.':show?'문장을 누르면 그 문장만 다시 들을 수 있어요.':'먼저 글을 보지 말고 들어 보세요. 그다음에 글을 보면서 다시 들어요.'}</p>`;
     const playAll=dialogBox(el,u,show);
     el.querySelector('[data-all]').onclick=async()=>{const ok=await playAll();if(ok)mark(u.id,'dialog');};
     el.querySelector('[data-text]').onclick=()=>{Sound.stop();show=!show;draw();};
+    el.querySelector('[data-shadow]').onclick=()=>{Sound.stop();if(shadow){draw(false);return;}show=true;draw(true);shadowing();};
   };
-  draw();
+  // 따라 하기: 한 문장 듣기 → 따라 말할 시간 (녹음, 채점 없음)
+  const shadowing=async()=>{
+    const my=token, lis=el.querySelectorAll('.dl');
+    for(let i=0;i<u.dialog.length;i++){
+      lis.forEach(l=>l.classList.toggle('on',+l.dataset.i===i));lis[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+      await Sound.play(did(u,i),u.dialog[i][1],u.dialog[i][0]);if(token!==my)return;
+      const ms=Math.max(1800,u.dialog[i][1].replace(/\s/g,'').length*400);
+      lis[i].insertAdjacentHTML('beforeend',`<div class="rep"><span>따라 말해 보세요</span><i style="animation-duration:${ms}ms"></i></div>`);
+      await wait(ms);const r=lis[i].querySelector('.rep');if(r)r.remove();lis[i].classList.remove('on');if(token!==my)return;
+    }
+    mark(u.id,'dialog');toast('따라 하기를 마쳤어요!');draw(false);
+  };
+  draw(false);
 }
 function secGrammar(el,u){
   const items=[];u.grammar.forEach(g=>g.q.forEach(x=>items.push(x)));
@@ -266,10 +280,11 @@ function secRead(el,u){
   mcq(el.querySelector('.qs'),u.read.q,it=>esc(it.q),()=>mark(u.id,'read'),(n,ok)=>{if(!ok)addReview({t:'r',u:u.id,i:n});});
 }
 function secWrite(el,u){
-  const W=u.write, total=W.order.length+W.dict.length, ok=new Set();
+  const W=u.write, hasMy=!!MW[u.id], total=W.order.length+W.dict.length+(hasMy?1:0), ok=new Set();
   const pool=[...new Set(UNITS.flatMap(x=>x.words.map(w=>w[0])).join('').replace(/[^\uAC00-\uD7A3]/g,'').split(''))];
   el.innerHTML=`<h3>문장 만들기</h3><p class="muted">낱말을 차례대로 눌러 문장을 만드세요. 필요 없는 낱말이 하나 있어요.</p><div class="ord"></div>
-  <h3>듣고 쓰기</h3><p class="muted">단어를 듣고 글자를 차례대로 눌러 쓰세요.</p><div class="dic"></div>`;
+  <h3>듣고 쓰기</h3><p class="muted">단어를 듣고 글자를 차례대로 눌러 쓰세요.</p><div class="dic"></div>
+  ${hasMy?`<h3>내 이야기 쓰기 · ${esc(MW[u.id].t)}</h3><p class="muted">질문에 내 이야기로 답해요. 다 쓰면 나만의 글이 만들어져요.</p><div class="my"></div>`:''}`;
   const done=key=>{ok.add(key);if(ok.size===total)mark(u.id,'write');};
   function tiles(host,key,answer,choices,onPlay){
     let picked=[];
@@ -298,6 +313,68 @@ function secWrite(el,u){
     const wi=u.words.findIndex(x=>x[0]===w);
     tiles(el.querySelector('.dic'),'d'+n,w,shuffle([...syl,...extra]),()=>{Sound.stop();Sound.play(wi>=0?wid(u,wi):null,w,'M');});
   });
+  if(hasMy)myWrite(el.querySelector('.my'),u,()=>done('m'));
+}
+
+// ---------- 내 이야기 쓰기: 직접 써서 나만의 글 만들기 ----------
+const MW=window.MYWRITE||{}, KB=window.KB;
+let KBAPP=true;try{KBAPP=localStorage.getItem('kfs-kb')!=='device';}catch(e){}
+let MY={};try{MY=JSON.parse(localStorage.getItem('kfs-my')||'{}')||{};}catch(e){MY={};}
+const saveMy=()=>{try{localStorage.setItem('kfs-my',JSON.stringify(MY));}catch(e){}};
+const endDot=t=>{t=String(t||'').trim();return !t||/[.?!]$/.test(t)?t:t+'.';};
+const myText=(m,ans)=>[m.head,...m.items.map((it,i)=>endDot(it.pre+(ans[i]||''))),m.tail].filter(Boolean).join(' ');
+function myWrite(host,u,onDone){
+  const m=MW[u.id], rec=MY[u.id]=MY[u.id]||{a:[],tries:0,errs:[]}, passed=new Set(), fields=[];
+  host.innerHTML=`<div class="mw-model"><b>예시 글</b><p>${esc(myText(m,m.items.map(x=>x.ex)))}</p></div>
+  <div class="kbmode" role="group" aria-label="자판 고르기"><span>자판</span><button data-m="app" aria-pressed="${KBAPP}">앱 한글 자판</button><button data-m="device" aria-pressed="${!KBAPP}">내 휴대폰 자판</button></div>
+  ${m.items.map((it,i)=>`<div class="q mw" data-i="${i}"><p class="q-text"><span class="q-no">${i+1}</span>${esc(it.q)}</p>
+    <div class="mw-line">${it.pre?`<span class="mw-pre">${esc(it.pre.trim())}</span>`:''}<div class="mw-f"></div></div>
+    <div class="row"><button class="linkbtn" data-ex>예시 보기</button><button class="btn primary sm" data-check>확인</button></div><p class="q-fb" aria-live="polite"></p></div>`).join('')}
+  <div class="mw-out" hidden></div>`;
+  const out=host.querySelector('.mw-out');
+  const finish=quiet=>{
+    if(passed.size<m.items.length){out.hidden=true;return;}
+    rec.a=fields.map(f=>f.value().trim());rec.d=Date.now();saveMy();
+    const text=myText(m,rec.a);
+    out.hidden=false;
+    out.innerHTML=`<p class="eyebrow">내가 쓴 글</p><p class="mw-text">${esc(text)}</p><div class="row"><button class="btn" data-say>소리 듣기</button><button class="btn primary" data-big>크게 보기</button></div>`;
+    out.querySelector('[data-say]').onclick=()=>{Sound.stop();Sound.play(null,text,'F');};
+    out.querySelector('[data-big]').onclick=()=>bigText(text);
+    if(!quiet)out.scrollIntoView({block:'nearest',behavior:'smooth'});
+    onDone();
+  };
+  m.items.forEach((it,i)=>{
+    const q=host.querySelector(`.mw[data-i="${i}"]`), fb=q.querySelector('.q-fb');
+    const f=KB.Field(q.querySelector('.mw-f'),{value:rec.a[i]||'',useApp:KBAPP,onChange:()=>{if(passed.has(i)){passed.delete(i);q.classList.remove('solved');out.hidden=true;}fb.textContent='';}});
+    fields.push(f);
+    const test=()=>KB.check(it.pre+f.value(),it.r);
+    q.querySelector('[data-ex]').onclick=()=>{fb.className='q-fb ex';fb.textContent='예시: '+it.pre+it.ex;};
+    q.querySelector('[data-check]').onclick=()=>{
+      KB.close();rec.tries++;
+      const r=test();
+      if(r.ok){passed.add(i);q.classList.add('solved');fb.className='q-fb good';
+        fb.textContent='잘 썼어요!'+(f.value().trim()===it.ex?' 예시와 같아요. 내 이야기로 바꿔 써 보면 더 좋아요.':'');saveMy();finish();}
+      else{fb.className='q-fb bad';fb.textContent=r.msg;rec.errs.push(r.rule||'etc');if(rec.errs.length>30)rec.errs.shift();saveMy();}
+    };
+    if(rec.a[i]&&test().ok){passed.add(i);q.classList.add('solved');}
+  });
+  host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    KBAPP=b.dataset.m==='app';try{localStorage.setItem('kfs-kb',KBAPP?'app':'device');}catch(e){}
+    host.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.m==='app')===KBAPP));
+    fields.forEach(f=>f.setMode(KBAPP));
+  });
+  finish(true);
+}
+function bigText(text){
+  const ov=document.createElement('div');ov.className='overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','내가 쓴 글');
+  ov.innerHTML=`<div class="ov-in"><button class="ov-close" data-close>닫기 ✕</button><p class="ov-text long">${esc(text)}</p><div class="ov-btns one"><button class="btn primary" data-say>소리 듣기</button></div></div>`;
+  document.body.appendChild(ov);
+  const key=e=>{if(e.key==='Escape')close();};
+  const close=()=>{Sound.stop();ov.remove();document.removeEventListener('keydown',key);};
+  document.addEventListener('keydown',key);
+  ov.querySelector('[data-close]').onclick=close;
+  ov.querySelector('[data-say]').onclick=()=>{Sound.stop();Sound.play(null,text,'F');};
+  ov.querySelector('[data-say]').focus();
 }
 
 // ---------- 복습 저장소: 간격 반복 (틀리면 처음부터, 맞히면 1일 → 3일 → 7일 뒤) ----------
@@ -431,7 +508,8 @@ function secTest(el,u){
     runner(el,qs,res=>{
       const ok=res.filter(r=>r.ok).length, pass=ok>=PASS;
       res.filter(r=>!r.ok).forEach(r=>addReview(r.q.ref));
-      PROG[u.id]=PROG[u.id]||{};PROG[u.id].testBest=Math.max(PROG[u.id].testBest||0,ok);try{localStorage.setItem('kfs-progress',JSON.stringify(PROG));}catch(e){}
+      PROG[u.id]=PROG[u.id]||{};PROG[u.id].testBest=Math.max(PROG[u.id].testBest||0,ok);
+      PROG[u.id].tests=(PROG[u.id].tests||[]).concat([{d:Date.now(),s:ok,n:res.length,w:res.filter(r=>!r.ok).map(r=>r.q.skill)}]).slice(-10);try{localStorage.setItem('kfs-progress',JSON.stringify(PROG));}catch(e){}
       if(pass)mark(u.id,'test');
       const skills=['듣기','읽기','문법','쓰기'].map(s=>{const rs=res.filter(r=>r.q.skill===s);return {s,ok:rs.filter(r=>r.ok).length,n:rs.length};}).filter(x=>x.n);
       const wrong=res.filter(r=>!r.ok).length;
@@ -511,6 +589,49 @@ function showCard(gid,i){
   ov.querySelector('[data-say]').focus();
 }
 
+// ---------- 내 학습 기록: 선생님(시험 사용 연구)에게 보내기 ----------
+const today=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+let DAYS=[];try{DAYS=JSON.parse(localStorage.getItem('kfs-days')||'[]')||[];}catch(e){DAYS=[];}
+if(!DAYS.includes(today())){DAYS.push(today());try{localStorage.setItem('kfs-days',JSON.stringify(DAYS.slice(-200)));}catch(e){}}
+function recordText(name){
+  const L=[], total=UNITS.length*SECS.length, done=UNITS.reduce((a,u)=>a+doneCount(u.id),0);
+  let SB={};try{SB=JSON.parse(localStorage.getItem('kfs-stroke-best')||'{}')||{};}catch(e){}
+  L.push('[한국어 첫걸음 학습 기록]','학습자: '+(name||'(쓰지 않음)'),'보낸 날: '+today(),'공부한 날: '+DAYS.length+'일 (처음: '+(DAYS[0]||today())+')','학습자 유형: '+(P?P.name:'고르지 않음'),'전체 진도: '+done+' / '+total);
+  const sb=Object.entries(SB);
+  L.push('','[한글 쓰기 교정] '+(sb.length?sb.map(([k,v])=>k+' '+v+'점').join(', '):'기록 없음'));
+  L.push('','[단원]');
+  UNITS.forEach((u,i)=>{const p=PROG[u.id]||{};const sec=SECS.filter(s=>p[s[0]]).map(s=>s[1]);const ts=p.tests||[];
+    if(!sec.length&&!ts.length)return;
+    L.push(`${i+1}과 ${u.title}: ${sec.length}/${SECS.length} (${sec.join(', ')||'-'})`+(ts.length?` · 평가 ${ts.length}번, 최고 ${p.testBest}/7, 최근 ${ts[ts.length-1].s}/${ts[ts.length-1].n}`+(ts[ts.length-1].w.length?` (틀린 영역: ${ts[ts.length-1].w.join(', ')})`:''):''));});
+  if(L[L.length-1]==='[단원]')L.push('아직 기록 없음');
+  const rv=Object.values(REV), bySkill={};rv.forEach(v=>{const q=qOf(v.ref);if(q)bySkill[q.skill]=(bySkill[q.skill]||0)+1;});
+  L.push('','[복습 목록] '+rv.length+'개'+(rv.length?' ('+Object.entries(bySkill).map(([k,v])=>k+' '+v).join(', ')+')':''));
+  const mine=UNITS.filter(u=>MY[u.id]&&MY[u.id].d);
+  L.push('','[내 이야기 쓰기]');
+  if(!mine.length)L.push('아직 기록 없음');
+  mine.forEach(u=>{const r=MY[u.id];L.push(`${UNITS.indexOf(u)+1}과: ${myText(MW[u.id],r.a)} (확인 ${r.tries}번)`);});
+  const errs={};UNITS.forEach(u=>{(MY[u.id]&&MY[u.id].errs||[]).forEach(e=>{const k=KB.RULE_NAME[e]||'기타';errs[k]=(errs[k]||0)+1;});});
+  const top=Object.entries(errs).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(top.length){L.push('','[내 이야기 쓰기에서 자주 틀린 것]');top.forEach(([k,v])=>L.push(`${k}: ${v}번`));}
+  return L.join('\n');
+}
+function record(){
+  let name='';try{name=localStorage.getItem('kfs-name')||'';}catch(e){}
+  $('#app').innerHTML=`<header class="bar"><a href="#" class="back">← 처음으로</a></header>
+  <section class="unit-head"><p class="eyebrow">내 학습 기록</p><h1>내 학습 기록</h1><p class="goal">공부한 기록을 선생님에게 보낼 수 있어요. 기록은 이 휴대폰에만 있어요.</p></section>
+  <div class="q"><label class="q-text" for="rname">이름이나 번호 (선생님이 알려 준 번호)</label><input id="rname" class="kf-in" type="text" autocomplete="off" value="${esc(name)}"></div>
+  <pre class="rec" id="rtext"></pre>
+  <div class="row"><button class="btn" data-copy>복사하기</button><button class="btn primary" data-share>보내기</button></div>
+  <p class="muted">‘보내기’를 누르면 메신저나 메일로 보낼 수 있어요. 안 되면 ‘복사하기’를 누르고 붙여 넣으세요.</p>`;
+  const inp=$('#rname'), pre=$('#rtext');
+  const upd=()=>{pre.textContent=recordText(inp.value.trim());try{localStorage.setItem('kfs-name',inp.value.trim());}catch(e){}};
+  inp.oninput=upd;upd();
+  const copy=()=>{const t=pre.textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('복사했어요.'),sel);else sel();};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('글이 선택되었어요. 복사해서 붙여 넣으세요.');};
+  document.querySelector('[data-copy]').onclick=copy;
+  document.querySelector('[data-share]').onclick=()=>{const t=pre.textContent;if(navigator.share)navigator.share({title:'한국어 첫걸음 학습 기록',text:t}).catch(()=>{});else copy();};
+}
+
 // ---------- 녹음 대본 ----------
 function script(){
   const groups=[];SCRIPT.forEach(r=>{let g=groups.find(x=>x.name===r.group);if(!g){g={name:r.group,rows:[]};groups.push(g);}g.rows.push(r);});
@@ -547,11 +668,12 @@ function renderNav(h){
     .map(([k,l,ic])=>`<a href="#${k}" class="${cur===k?'on':''}"${cur===k?' aria-current="page"':''}>${ic}<span>${l}</span>${k==='review'&&dn?`<i class="badge">${dn}</i>`:''}</a>`).join('');
 }
 function route(){
-  Sound.stop();if(board){board.destroy();board=null;}
+  Sound.stop();KB.close();if(board){board.destroy();board=null;}
   document.querySelectorAll('.overlay').forEach(o=>o.remove());
   const h=location.hash.slice(1);
   if(h==='hangul'){if(P&&!hTouched)hSec=P.hangulFirst;hangul();}
   else if(h==='script')script();
+  else if(h==='record')record();
   else if(h==='review')review();
   else if(h==='cards')cards();
   else if(h==='words')words();
