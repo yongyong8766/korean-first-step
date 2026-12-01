@@ -105,11 +105,14 @@ function hangulCard(){return `<a class="hangul-card" href="#hangul">
 function ucard(u,i){return `<a class="ucard" href="#${u.id}"><span class="uno">${i+1}과</span><span class="ut"><b>${esc(u.title)}</b><small>${esc(u.place)}</small></span><span class="dots" aria-label="${doneCount(u.id)}/${SECS.length} 완료">${SECS.map(s=>`<i class="${PROG[u.id]&&PROG[u.id][s[0]]?'on':''}"></i>`).join('')}</span></a>`;}
 
 // ---------- 한글 기초 ----------
+// 교재 QR용 단독 페이지(hangul.html)에서는 window.KFS_ONLY='hangul' 이 켜져 한글 기초만 보여 줌
+const ONLY=window.KFS_ONLY||null;
 let board=null, hSec='listen', hTouched=false;
+if(ONLY){const q=new URLSearchParams(location.search).get('sec');if(q)hSec=q;}
 const H_SECS=[['listen','글자 듣기'],['signs','간판 읽기'],['contrast','소리 구별'],['pick','듣고 고르기'],['make','글자 만들기'],['write','쓰기 교정']];
 function hangul(){
-  $('#app').innerHTML=`<header class="bar"><a href="#" class="back">← 처음으로</a></header>
-  <section class="unit-head"><p class="eyebrow">한글 기초</p><h1>한글 익히기</h1><p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p></section>
+  $('#app').innerHTML=`${ONLY?'':'<header class="bar"><a href="#" class="back">← 처음으로</a></header>'}
+  <section class="unit-head"><p class="eyebrow">${ONLY?'일주일 단기 완성 여행 한국어 · ㄱㄴㄷ 배우기':'한글 기초'}</p><h1>${ONLY?'ㄱㄴㄷ 쓰고 말하기':'한글 익히기'}</h1><p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p></section>
   <nav class="chips" id="secs">${H_SECS.map(s=>`<button data-h="${s[0]}" aria-pressed="${s[0]===hSec}">${s[1]}</button>`).join('')}</nav>
   <section id="sec" class="sec"></section>`;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hSec=b.dataset.h;hTouched=true;Sound.stop();if(board){board.destroy();board=null;}hangul();});
@@ -670,6 +673,7 @@ function renderNav(h){
 function route(){
   Sound.stop();KB.close();if(board){board.destroy();board=null;}
   document.querySelectorAll('.overlay').forEach(o=>o.remove());
+  if(ONLY){hangul();window.scrollTo(0,0);return;}
   const h=location.hash.slice(1);
   if(h==='hangul'){if(P&&!hTouched)hSec=P.hangulFirst;hangul();}
   else if(h==='script')script();

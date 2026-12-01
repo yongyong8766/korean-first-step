@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="일주일 단기 완성 여행 한국어 4과 배고파요 - 대화 듣고 따라 말하기">
+<title>4과 배고파요 · 듣고 말하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f6f1ea; --surface:#ffffff; --ink:#1f2a2e; --muted:#5d6a6f; --line:#e2d8cc;
+  --teal:#11756f; --teal-soft:#dff0ee; --orange:#e0622a; --orange-soft:#fde9df;
+  --staff:#2c6db3; --staff-soft:#e4eefa; --me:#c2410c; --me-soft:#fdebe1; --good:#1d8657;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a1c; --surface:#1d2528; --ink:#e9eef0; --muted:#9aa8ad; --line:#2f3a3e;
+  --teal:#4fc0b7; --teal-soft:#1b3332; --orange:#ff8a55; --orange-soft:#3a251c;
+  --staff:#7fb0ef; --staff-soft:#1d2a3b; --me:#ff9d6c; --me-soft:#3a251c; --good:#4fc68e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a1c; --surface:#1d2528; --ink:#e9eef0; --muted:#9aa8ad; --line:#2f3a3e;
+  --teal:#4fc0b7; --teal-soft:#1b3332; --orange:#ff8a55; --orange-soft:#3a251c;
+  --staff:#7fb0ef; --staff-soft:#1d2a3b; --me:#ff9d6c; --me-soft:#3a251c; --good:#4fc68e; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:17px;line-height:1.6;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:"Jua",sans-serif;font-weight:400;margin:0;line-height:1.25}
+h1{font-size:1.9rem}
+h2{font-size:1.35rem}
+p{margin:0}
+.eyebrow{font-size:.78rem;font-weight:700;color:var(--teal);letter-spacing:.04em}
+.muted{color:var(--muted);font-size:.9rem}
+.en{color:var(--muted);font-size:.86rem;display:block}
+.head{display:flex;flex-direction:column;gap:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--teal-soft);color:var(--teal)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.mode{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 4px;font-weight:700;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:center}
+.mode small{font-weight:400;font-size:.72rem;color:var(--muted)}
+.mode[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.lines{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.line{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;text-align:left;background:none;width:100%}
+.line .who{font-size:.8rem;font-weight:700;padding:3px 0;border-radius:8px;text-align:center}
+.line.s .who{background:var(--staff-soft);color:var(--staff)}
+.line.m .who{background:var(--me-soft);color:var(--me)}
+.line .say{font-size:1.08rem;font-weight:500}
+.line.note{display:block;font-size:.85rem;color:var(--muted);padding:2px 10px}
+.line.now{border-color:var(--orange);background:var(--orange-soft)}
+.line.hide .say b{filter:blur(6px)}
+.line.turn .say::after{content:"지금 말해 보세요!  Your turn";display:block;font-size:.8rem;font-weight:700;color:var(--orange)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--teal);color:#fff;min-height:48px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.5}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 6px;font-weight:700;min-height:52px}
+.opt.right{border-color:var(--good);color:var(--good)}
+.opt.wrong{opacity:.45;text-decoration:line-through}
+.fb{min-height:1.4em;font-weight:700;font-size:.92rem}
+.fb.good{color:var(--good)} .fb.bad{color:var(--orange)}
+.speed{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.speed button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:.85rem}
+.speed button[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);font-weight:700}
+nav.others{display:flex;flex-wrap:wrap;gap:8px}
+nav.others a{color:var(--teal);font-weight:700;font-size:.9rem;text-decoration:none;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--surface)}
+.menu{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:.95rem;background:var(--orange-soft);border-radius:12px;padding:12px 14px}
+.menu b{font-family:"Jua",sans-serif;font-weight:400;grid-column:1/-1;font-size:1.05rem;color:var(--orange)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+/* 녹음 파일(audio/아이디.mp3)이 audio/manifest.json에 있으면 그 파일을, 없으면 기기 음성을 씀 */
+const DATA={
+  d1:{no:'대화 1',title:'주문하기',en:'Ordering food',lines:[
+    ['n','식당에 들어가요. (Entering a restaurant)'],
+    ['s','어서 오세요. 몇 분이세요?','Welcome. How many people?'],
+    ['m','두 명이에요.','Two people.'],
+    ['s','이쪽으로 앉으세요.','Please sit over here.'],
+    ['n','메뉴를 보고 직원을 불러요. (Calling the staff)'],
+    ['m','저기요! 주문할게요.','Excuse me! I\u2019d like to order.'],
+    ['s','네, 뭐 드릴까요?','Sure, what would you like?'],
+    ['m','비빔밥 하나하고 김치찌개 하나 주세요.','One bibimbap and one kimchi stew, please.'],
+    ['s','음료도 드릴까요?','Would you like drinks too?'],
+    ['m','네, 콜라 두 개 주세요.','Yes, two colas, please.'],
+    ['s','네, 잠시만 기다리세요.','Okay, please wait a moment.']]},
+  d2:{no:'대화 2',title:'요청하기 · 계산하기',en:'Asking for things & paying',lines:[
+    ['n','음식을 먹어요. (Eating)'],
+    ['m','저기요, 물 좀 주세요.','Excuse me, some water, please.'],
+    ['s','물은 저기에 있어요. 셀프예요.','The water is over there. It\u2019s self-service.'],
+    ['m','아, 네. 김치 좀 더 주세요.','Oh, okay. Some more kimchi, please.'],
+    ['s','네, 여기 있어요.','Sure, here you are.'],
+    ['n','다 먹었어요. 계산대에 가요. (At the counter)'],
+    ['m','계산해 주세요.','The bill, please.'],
+    ['s','모두 이만 이천 원입니다.','That\u2019s 22,000 won in total.'],
+    ['m','여기 있어요. 잘 먹었습니다!','Here you are. Thank you for the meal!'],
+    ['s','감사합니다. 안녕히 가세요.','Thank you. Goodbye.']]},
+  t1:{no:'과제',title:'메뉴판 보고 주문하기',en:'Role-play: order from the menu',task:true,lines:[
+    ['s','어서 오세요. 몇 분이세요?','Welcome. How many people?','(  )명이에요.'],
+    ['s','네, 이쪽으로 앉으세요.','Please sit over here.',''],
+    ['m','','','저기요! 주문할게요.'],
+    ['s','네, 뭐 드릴까요?','What would you like?','(음식)하고 (음식) 주세요.'],
+    ['s','음료도 드릴까요?','Would you like drinks too?','네, (음료) (수량) 주세요.'],
+    ['s','네, 잠시만 기다리세요.','Please wait a moment.',''],
+    ['n','다 먹었어요. (After the meal)'],
+    ['m','','','계산해 주세요.'],
+    ['s','네, 여기 있습니다. 감사합니다.','Here you are. Thank you.','잘 먹었습니다!']]}
+};
+const LISTEN=[
+  {q:'1. 여자는 무엇을 주문해요? What does she order?',a:[['s','뭐 드릴까요?'],['m','라면 하나하고 김밥 하나 주세요.']],o:['라면 + 김밥','라면 + 떡볶이','비빔밥 + 김밥'],k:0},
+  {q:'2. 여자는 무엇이 필요해요? What does she need?',a:[['m','저기요, 숟가락 좀 주세요.'],['s','숟가락은 테이블 서랍 안에 있어요.']],o:['젓가락','숟가락','물'],k:1},
+  {q:'3. 여자는 무엇을 몇 개 주문해요? What and how many?',a:[['s','음료도 드릴까요?'],['m','네, 사이다 세 개 주세요.']],o:['콜라 세 개','사이다 두 개','사이다 세 개'],k:2}
+];
+const ID={};let n=0;
+Object.entries(DATA).forEach(([k,d])=>d.lines.forEach((l,i)=>{if(l[0]!=='n'&&l[1])ID[k+i]='t4_'+k+'_'+String(i).padStart(2,'0');}));
+LISTEN.forEach((it,i)=>it.a.forEach((l,j)=>ID['l'+i+'_'+j]='t4_l1_'+(i+1)+'_'+(j+1)));
+
+let rate=0.85, token=0, cur=null;const rec=new Set();
+const ready=fetch('audio/manifest.json').then(r=>r.ok?r.json():[]).then(a=>(a||[]).forEach(x=>rec.add(x))).catch(()=>{});
+function stop(){token++;try{speechSynthesis.cancel();}catch(e){} if(cur){try{cur.pause();}catch(e){} cur=null;}}
+function tts(text,spk){return new Promise(res=>{try{
+  if(!('speechSynthesis' in window))return res();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=rate;
+  const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang||''));
+  if(vs.length){const re=spk==='s'?/male|남|injoon|hyunsu|minsu/i:/female|여|sunhi|heami|yuna|seoyeon/i;u.voice=vs.find(x=>re.test(x.name))||vs[0];}
+  u.pitch=spk==='s'?0.75:1.15;let done=false;const fin=()=>{if(!done){done=true;res();}};
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,2000+text.length*300/rate);
+}catch(e){res();}});}
+function file(id){return new Promise((res,rej)=>{const a=new Audio('audio/'+id+'.mp3');a.playbackRate=rate/0.85;cur=a;a.onended=()=>res();a.onerror=()=>rej();a.play().catch(rej);});}
+async function say(id,text,spk){await ready;if(id&&rec.has(id)){try{await file(id);return;}catch(e){}}await tts(text,spk);}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function dialogCard(k){
+  const d=DATA[k];
+  const modes=d.task?[['role','역할극','Role-play']]:[['all','전체 듣기','Listen'],['shadow','따라 말하기','Repeat'],['role','에밀리 되기','Be Emily']];
+  return `<section class="card" id="sec-${k}" data-k="${k}">
+    <div><span class="tag">${d.no}</span><h2>${d.title}</h2><span class="en">${d.en}</span></div>
+    ${d.task?`<div class="menu"><b>메뉴 Menu</b><span>김밥</span><span>3,500원</span><span>라면</span><span>4,500원</span><span>떡볶이</span><span>5,000원</span><span>비빔밥</span><span>9,000원</span><span>김치찌개</span><span>9,000원</span><span>불고기</span><span>12,000원</span><span>콜라 · 사이다</span><span>2,000원</span></div>
+    <p class="muted">메뉴판을 보고 먹고 싶은 음식을 골라요. 직원의 말을 듣고, 차례가 되면 크게 말해 보세요.<span class="en">Choose food from the menu. Listen to the staff and answer when it is your turn.</span></p>`:''}
+    <div class="modes">${modes.map((m,i)=>`<button class="mode" data-mode="${m[0]}" aria-pressed="${i===0}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
+    <p class="muted" data-help></p>
+    <ol class="lines">${d.lines.map((l,i)=>l[0]==='n'?`<li class="line note">${esc(l[1])}</li>`:
+      `<li><button class="line ${l[0]}" data-i="${i}"><span class="who">${l[0]==='s'?'직원':(d.task?'나':'에밀리')}</span><span class="say">${l[1]?`<b>${esc(l[1])}</b>`:''}${d.task&&l[3]?`<span class="en" style="color:var(--me)">${l[0]==='s'?'→ 나: ':''}${esc(l[3])}</span>`:''}${l[2]?`<span class="en tr">${esc(l[2])}</span>`:''}</span></button></li>`).join('')}</ol>
+    <div class="bar"><button class="btn" data-play>▶ 시작 Start</button><button class="btn ghost" data-stop>■ 멈춤 Stop</button></div>
+  </section>`;
+}
+const HELP={all:'대화를 처음부터 끝까지 들어요. 문장을 누르면 그 문장만 들려요.  Tap a sentence to hear it again.',
+  shadow:'한 문장을 듣고, 쉬는 시간에 똑같이 따라 말해요.  After each sentence, repeat it aloud.',
+  role:'직원의 말만 나와요. 에밀리 차례에 문장을 보고 말해 보세요.  Only the staff speaks. You say Emily\u2019s lines.'};
+function bind(sec){
+  const k=sec.dataset.k,d=DATA[k];let mode=d.task?'role':'all';
+  const help=sec.querySelector('[data-help]');const setHelp=()=>{help.textContent=d.task?'직원의 말이 끝나면 화면의 힌트를 보고 내 대답을 말해요.  Answer using the hints.':HELP[mode];};setHelp();
+  sec.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{stop();clear();mode=b.dataset.mode;sec.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));setHelp();
+    sec.querySelectorAll('.line.m').forEach(x=>x.classList.toggle('hide',mode==='role'&&!d.task));});
+  const clear=()=>sec.querySelectorAll('.line').forEach(x=>x.classList.remove('now','turn'));
+  sec.querySelectorAll('button.line').forEach(b=>b.onclick=async()=>{const l=d.lines[+b.dataset.i];if(!l[1])return;stop();clear();b.classList.add('now');const t=token;await say(ID[k+b.dataset.i],l[1],l[0]);if(t===token)b.classList.remove('now');});
+  sec.querySelector('[data-stop]').onclick=()=>{stop();clear();};
+  sec.querySelector('[data-play]').onclick=async()=>{
+    stop();clear();const t=token;
+    for(let i=0;i<d.lines.length;i++){
+      const l=d.lines[i];if(l[0]==='n')continue;if(t!==token)return;
+      const b=sec.querySelector(`button.line[data-i="${i}"]`);clear();b.classList.add('now');b.scrollIntoView({block:'nearest',behavior:'smooth'});
+      if(mode==='role'&&l[0]==='m'||(d.task&&l[0]==='m')){b.classList.add('turn');await wait(1500+((l[3]||l[1]).length)*260/rate);if(t!==token)return;}
+      else{await say(ID[k+i],l[1],l[0]);if(t!==token)return;
+        if(d.task&&l[3]){b.classList.add('turn');await wait(2200+l[3].length*260/rate);}
+        else if(mode==='shadow'){b.classList.add('turn');await wait(800+l[1].length*300/rate);}
+        else await wait(350);}
+    }
+    if(t===token)clear();
+  };
+}
+function listenCard(){
+  return `<section class="card" id="sec-l1"><div><span class="tag">듣기 연습</span><h2>잘 듣고 고르세요</h2><span class="en">Listen and choose the correct answer.</span></div>
+  ${LISTEN.map((it,i)=>`<div class="lq" data-i="${i}" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px"><p><b>${esc(it.q)}</b></p>
+    <div class="bar"><button class="btn" data-q>▶ 듣기 Listen</button></div>
+    <div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>`;
+}
+function bindListen(sec){
+  sec.querySelectorAll('.lq').forEach(q=>{const i=+q.dataset.i,it=LISTEN[i];
+    q.querySelector('[data-q]').onclick=async()=>{stop();const t=token;for(let j=0;j<it.a.length;j++){if(t!==token)return;await say(ID['l'+i+'_'+j],it.a[j][1],it.a[j][0]);await wait(300);}};
+    q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const fb=q.querySelector('.fb');
+      if(+o.dataset.j===it.k){o.classList.add('right');fb.textContent='정답이에요! Correct!  「'+it.a.map(x=>x[1]).join(' / ')+'」';fb.className='fb good';q.querySelectorAll('.opt').forEach(x=>x.disabled=true);}
+      else{o.classList.add('wrong');o.disabled=true;fb.textContent='다시 들어 보세요. Listen again.';fb.className='fb bad';}});
+  });
+}
+const NAMES={d1:'대화 1 주문하기',d2:'대화 2 요청하기·계산하기',l1:'듣기 연습',t1:'과제 역할극'};
+function render(){
+  stop();
+  const h=location.hash.slice(1);const only=NAMES[h]?h:null;
+  const show=only?[only]:['d1','d2','l1','t1'];
+  document.getElementById('app').innerHTML=`<header class="head"><p class="eyebrow">일주일 단기 완성 여행 한국어 · 4과</p><h1>배고파요</h1>
+    <p class="muted">음식 주문하기 · 요청하기 · 계산하기<span class="en">Unit 4. I\u2019m hungry — ordering food at a restaurant</span></p></header>
+    <div class="speed" role="group" aria-label="속도">속도 Speed <button data-r="0.7">천천히 Slow</button><button data-r="0.85">보통 Normal</button></div>
+    ${show.map(k=>k==='l1'?listenCard():dialogCard(k)).join('')}
+    ${only?`<nav class="others" aria-label="다른 연습">${Object.keys(NAMES).filter(k=>k!==only).map(k=>`<a href="#${k}">${NAMES[k]}</a>`).join('')}</nav>`:''}`;
+  document.querySelectorAll('[data-k]').forEach(bind);
+  const l=document.getElementById('sec-l1');if(l)bindListen(l);
+  document.querySelectorAll('[data-r]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.r===rate);b.onclick=()=>{rate=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));};});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);
+if(window.speechSynthesis)try{speechSynthesis.getVoices();}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
