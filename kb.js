@@ -1,4 +1,4 @@
-// 한글 자판(두벌식) · 글자 조합 · 내 글 문법 확인
+// 한글 자판(두벌식), 글자 조합, 내 글 문법 확인
 (function(){
 'use strict';
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split('');
@@ -93,7 +93,7 @@ const RULES={
   e:t=>/\S에( |$)/.test(core(t))?{ok:true}:{ok:false,msg:'장소나 때 뒤에 ‘에’를 넣어 써 보세요. (예: 학교에)'},
   do:t=>/\S도( |$)/.test(core(t))?{ok:true}:{ok:false,msg:'‘도’를 넣어 써 보세요. (예: 빵도)'}
 };
-// 규칙 하나: 'cop' · 'ends:얼마예요' · 'has:층|호'
+// 규칙 하나: 'cop', 'ends:얼마예요', 'has:층|호'
 function check(text,rules){
   const s=clean(text);
   if(!s)return {ok:false,rule:'empty',msg:'먼저 써 보세요.'};

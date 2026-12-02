@@ -286,7 +286,7 @@ function Board(root,opts){
     const j=J();
     q('.sb-glyph').textContent=j.ch;
     q('.sb-nm').textContent=j.name;
-    q('.sb-ex').textContent=`${j.ex} · ${j.s.length}획`;
+    q('.sb-ex').textContent=`${j.ex}, ${j.s.length}획`;
     const BP=badgePos(j.s,j.ch);
     q('.sb-mini').innerHTML=j.s.map((s,i)=>`<path d="M${s.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}" fill="none" stroke="var(--s${i%4+1})" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+
       j.s.map((s,i)=>{const [x,y]=BP[i];return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="var(--s${i%4+1})" stroke="var(--surface)" stroke-width="1"/><text x="${x.toFixed(1)}" y="${(y+2).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="700" fill="var(--surface)">${i+1}</text>`;}).join('');

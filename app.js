@@ -89,7 +89,7 @@ function home(){
   <footer class="foot">
     <p>모든 단원은 「한국어 표준 교육과정」 1급 성취기준과 국립국어원 초급 어휘를 바탕으로 만들었어요.</p>
     <p>${Sound.recorded()?'':'지금은 기기 음성으로 들려요. 녹음 파일을 넣으면 실제 목소리로 바뀌어요. '}<a href="#script">녹음 대본 보기 (제작용)</a></p>
-    <p><a href="#record">내 학습 기록 보내기</a> · 공부한 기록을 선생님에게 보낼 수 있어요.</p>
+    <p><a href="#record">내 학습 기록 보내기</a>: 공부한 기록을 선생님에게 보낼 수 있어요.</p>
   </footer>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.p;P=(P&&P.id===id)?null:PERSONAS.find(p=>p.id===id);
@@ -99,7 +99,7 @@ function home(){
 }
 function hangulCard(){return `<a class="hangul-card" href="#hangul">
     <span class="hg">ㄱㅏ</span>
-    <span><b>한글 기초</b><small>${P&&P.hangulFirst==='signs'?'간판 읽기 · 글자 듣기 · 소리 구별':'모음 · 자음 · 받침 · 간판 읽기 · 쓰기 교정'}</small></span>
+    <span><b>한글 기초</b><small>${P&&P.hangulFirst==='signs'?'간판 읽기, 글자 듣기, 소리 구별':'모음, 자음, 받침, 간판 읽기, 쓰기 교정'}</small></span>
     <span class="go">시작</span>
   </a>`;}
 function ucard(u,i){return `<a class="ucard" href="#${u.id}"><span class="uno">${i+1}과</span><span class="ut"><b>${esc(u.title)}</b><small>${esc(u.place)}</small></span><span class="dots" aria-label="${doneCount(u.id)}/${SECS.length} 완료">${SECS.map(s=>`<i class="${PROG[u.id]&&PROG[u.id][s[0]]?'on':''}"></i>`).join('')}</span></a>`;}
@@ -112,7 +112,7 @@ if(ONLY){const q=new URLSearchParams(location.search).get('sec');if(q)hSec=q;}
 const H_SECS=[['listen','글자 듣기'],['signs','간판 읽기'],['contrast','소리 구별'],['pick','듣고 고르기'],['make','글자 만들기'],['write','쓰기 교정']];
 function hangul(){
   $('#app').innerHTML=`${ONLY?'':'<header class="bar"><a href="#" class="back">← 처음으로</a></header>'}
-  <section class="unit-head"><p class="eyebrow">${ONLY?'일주일 단기 완성 여행 한국어 · ㄱㄴㄷ 배우기':'한글 기초'}</p><h1>${ONLY?'ㄱㄴㄷ 쓰고 말하기':'한글 익히기'}</h1><p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p></section>
+  <section class="unit-head"><p class="eyebrow">${ONLY?'일주일 단기 완성 여행 한국어: ㄱㄴㄷ 배우기':'한글 기초'}</p><h1>${ONLY?'ㄱㄴㄷ 쓰고 말하기':'한글 익히기'}</h1><p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p></section>
   <nav class="chips" id="secs">${H_SECS.map(s=>`<button data-h="${s[0]}" aria-pressed="${s[0]===hSec}">${s[1]}</button>`).join('')}</nav>
   <section id="sec" class="sec"></section>`;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hSec=b.dataset.h;hTouched=true;Sound.stop();if(board){board.destroy();board=null;}hangul();});
@@ -144,7 +144,7 @@ function hangul(){
     el.querySelectorAll('.lcard').forEach(b=>b.onclick=async()=>{Sound.stop();b.classList.add('on');await Sound.play(b.dataset.id,b.dataset.t,'F');b.classList.remove('on');});
   }
   else if(hSec==='contrast'){
-    el.innerHTML=`<p class="muted">소리를 듣고 어떤 글자인지 골라 보세요. 비슷한 소리를 구별하는 연습이에요.</p>`+H.contrasts.map((set,si)=>`<div class="cset" data-si="${si}"><div class="cset-top"><b>${set.join(' · ')}</b><button class="btn primary sm" data-play>문제 듣기</button></div><div class="opts">${set.map(s=>`<button class="opt big" data-s="${s}" disabled>${s}</button>`).join('')}</div><p class="q-fb"></p></div>`).join('');
+    el.innerHTML=`<p class="muted">소리를 듣고 어떤 글자인지 골라 보세요. 비슷한 소리를 구별하는 연습이에요.</p>`+H.contrasts.map((set,si)=>`<div class="cset" data-si="${si}"><div class="cset-top"><b>${set.join(', ')}</b><button class="btn primary sm" data-play>문제 듣기</button></div><div class="opts">${set.map(s=>`<button class="opt big" data-s="${s}" disabled>${s}</button>`).join('')}</div><p class="q-fb"></p></div>`).join('');
     el.querySelectorAll('.cset').forEach(c=>{
       const set=H.contrasts[+c.dataset.si];let ans=null;
       c.querySelector('[data-play]').onclick=async()=>{ if(!ans){ans=set[Math.floor(Math.random()*set.length)];c.querySelectorAll('.opt').forEach(o=>{o.disabled=false;o.className='opt big';});c.querySelector('.q-fb').textContent='';c.querySelector('[data-play]').textContent='다시 듣기';}
@@ -201,7 +201,7 @@ function unit(id){
   const sec=uSec[id]||'words';
   const prev=UNITS[idx-1], next=UNITS[idx+1];
   $('#app').innerHTML=`<header class="bar"><a href="#" class="back">← 처음으로</a><span class="crumb">${tab.name}</span></header>
-  <section class="unit-head"><p class="eyebrow">${idx+1}과 · ${esc(u.place)}</p><h1>${esc(u.title)}</h1><p class="goal">${esc(u.goal)}</p></section>
+  <section class="unit-head"><p class="eyebrow">${idx+1}과 ${esc(u.place)}</p><h1>${esc(u.title)}</h1><p class="goal">${esc(u.goal)}</p></section>
   <nav class="chips" id="secs">${SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}" class="${PROG[id]&&PROG[id][s[0]]?'done':''}">${s[1]}</button>`).join('')}</nav>
   <section id="sec" class="sec"></section>
   <nav class="pager">${prev?`<a href="#${prev.id}">← ${idx}과 ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a href="#${next.id}">${idx+2}과 ${esc(next.title)} →</a>`:'<span></span>'}</nav>`;
@@ -229,7 +229,7 @@ function dialogBox(el,u,showText){
 function secDialog(el,u){
   let show=false;
   const draw=shadow=>{
-    el.innerHTML=`<p class="scene">${esc(u.place)} · ${esc(u.speakers.M)}(남), ${esc(u.speakers.F)}(여)</p>
+    el.innerHTML=`<p class="scene">${esc(u.place)}<br>나오는 사람: ${esc(u.speakers.M)}(남), ${esc(u.speakers.F)}(여)</p>
     <div class="row"><button class="btn primary" data-all>대화 듣기</button><button class="btn" data-text>${show?'글 숨기기':'글 보기'}</button><button class="btn" data-shadow>${shadow?'그만하기':'따라 하기'}</button></div>
     <p class="muted">${shadow?'한 문장을 듣고, 막대가 줄어드는 동안 소리 내어 따라 말해요.':show?'문장을 누르면 그 문장만 다시 들을 수 있어요.':'먼저 글을 보지 말고 들어 보세요. 그다음에 글을 보면서 다시 들어요.'}</p>`;
     const playAll=dialogBox(el,u,show);
@@ -287,7 +287,7 @@ function secWrite(el,u){
   const pool=[...new Set(UNITS.flatMap(x=>x.words.map(w=>w[0])).join('').replace(/[^\uAC00-\uD7A3]/g,'').split(''))];
   el.innerHTML=`<h3>문장 만들기</h3><p class="muted">낱말을 차례대로 눌러 문장을 만드세요. 필요 없는 낱말이 하나 있어요.</p><div class="ord"></div>
   <h3>듣고 쓰기</h3><p class="muted">단어를 듣고 글자를 차례대로 눌러 쓰세요.</p><div class="dic"></div>
-  ${hasMy?`<h3>내 이야기 쓰기 · ${esc(MW[u.id].t)}</h3><p class="muted">질문에 내 이야기로 답해요. 다 쓰면 나만의 글이 만들어져요.</p><div class="my"></div>`:''}`;
+  ${hasMy?`<h3>내 이야기 쓰기: ${esc(MW[u.id].t)}</h3><p class="muted">질문에 내 이야기로 답해요. 다 쓰면 나만의 글이 만들어져요.</p><div class="my"></div>`:''}`;
   const done=key=>{ok.add(key);if(ok.size===total)mark(u.id,'write');};
   function tiles(host,key,answer,choices,onPlay){
     let picked=[];
@@ -398,7 +398,7 @@ function qOf(ref){
   if(ref.t==='v'||ref.t==='vp'){
     const c=VOCAB.find(x=>x.id===ref.u);if(!c)return null;const w=c.words[ref.i];if(!w)return null;
     const others=c.words.filter((x,k)=>k!==ref.i&&x[1]!==w[1]).map(x=>x[0]);
-    const o=shuffle([w[0],...shuffle(others).slice(0,3)]), label='단어장 · '+c.name;
+    const o=shuffle([w[0],...shuffle(others).slice(0,3)]), label='단어장 '+c.name;
     if(ref.t==='v')return {kind:'mcq',skill:'듣기',label,prompt:'듣고 알맞은 단어를 고르세요.',o,a:o.indexOf(w[0]),play:()=>Sound.play(vid(c,ref.i),w[0],'F'),playLabel:'단어 듣기',autoplay:true};
     return {kind:'mcq',skill:'읽기',label,context:`<div class="qpic">${pic(w[1])}${w[2]?`<small>${esc(w[2])}</small>`:''}</div>`,prompt:'그림에 맞는 단어를 고르세요.',o,a:o.indexOf(w[0])};
   }
@@ -423,7 +423,7 @@ function runner(el,qs,onFinish){
   const show=()=>{
     if(n>=qs.length){onFinish(res);return;}
     const q=qs[n];let answered=false;
-    el.innerHTML=`<div class="run-top"><b class="run-n">${n+1} / ${qs.length}</b><span class="run-l">${esc(q.skill)} · ${esc(q.label)}</span></div>
+    el.innerHTML=`<div class="run-top"><b class="run-n">${n+1} / ${qs.length}</b><span class="run-l">${esc(q.skill)} (${esc(q.label)})</span></div>
     <div class="run-bar" aria-hidden="true"><span style="width:${(n/qs.length*100).toFixed(0)}%"></span></div>
     <div class="q run">${q.context||''}${q.play?`<button class="btn" data-play>${q.playLabel}</button>`:''}<p class="q-text">${q.prompt}</p>
     ${q.kind==='mcq'?`<div class="opts col">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`
@@ -473,7 +473,7 @@ function review(){
       res.forEach(r=>grade(r.q.key,r.ok));saveRev();
       const ok=res.filter(r=>r.ok).length, left=dueKeys().length;
       el.innerHTML=`<div class="empty-box"><p class="big-score">${ok} / ${res.length}</p><p>${ok===res.length?'모두 맞혔어요!':'틀린 문제는 내일 다시 나와요.'}</p>
-      <p class="muted">복습 목록: ${Object.keys(REV).length}개${left?` · 지금 더 할 수 있는 복습 ${left}개`:''}</p>
+      <p class="muted">복습 목록: ${Object.keys(REV).length}개${left?`, 지금 더 할 수 있는 복습 ${left}개`:''}</p>
       <div class="row">${left?'<button class="btn primary" data-more>계속 복습하기</button>':''}<a class="btn" href="#">처음으로</a></div></div>`;
       const more=el.querySelector('[data-more]');if(more)more.onclick=()=>review();
     });
@@ -605,7 +605,7 @@ function recordText(name){
   L.push('','[단원]');
   UNITS.forEach((u,i)=>{const p=PROG[u.id]||{};const sec=SECS.filter(s=>p[s[0]]).map(s=>s[1]);const ts=p.tests||[];
     if(!sec.length&&!ts.length)return;
-    L.push(`${i+1}과 ${u.title}: ${sec.length}/${SECS.length} (${sec.join(', ')||'-'})`+(ts.length?` · 평가 ${ts.length}번, 최고 ${p.testBest}/7, 최근 ${ts[ts.length-1].s}/${ts[ts.length-1].n}`+(ts[ts.length-1].w.length?` (틀린 영역: ${ts[ts.length-1].w.join(', ')})`:''):''));});
+    L.push(`${i+1}과 ${u.title}: ${sec.length}/${SECS.length} (${sec.join(', ')||'-'})`+(ts.length?`, 평가 ${ts.length}번, 최고 ${p.testBest}/7, 최근 ${ts[ts.length-1].s}/${ts[ts.length-1].n}`+(ts[ts.length-1].w.length?` (틀린 영역: ${ts[ts.length-1].w.join(', ')})`:''):''));});
   if(L[L.length-1]==='[단원]')L.push('아직 기록 없음');
   const rv=Object.values(REV), bySkill={};rv.forEach(v=>{const q=qOf(v.ref);if(q)bySkill[q.skill]=(bySkill[q.skill]||0)+1;});
   L.push('','[복습 목록] '+rv.length+'개'+(rv.length?' ('+Object.entries(bySkill).map(([k,v])=>k+' '+v).join(', ')+')':''));
@@ -640,7 +640,7 @@ function script(){
   const groups=[];SCRIPT.forEach(r=>{let g=groups.find(x=>x.name===r.group);if(!g){g={name:r.group,rows:[]};groups.push(g);}g.rows.push(r);});
   const m=SCRIPT.filter(r=>r.spk==='M').length, f=SCRIPT.length-m;
   $('#app').innerHTML=`<header class="bar"><a href="#" class="back">← 처음으로</a><span class="crumb">제작용</span></header>
-  <section class="unit-head"><p class="eyebrow">녹음 대본</p><h1>녹음 대본</h1><p class="goal">모두 ${SCRIPT.length}개 파일 · 남자 ${m}개 · 여자 ${f}개</p></section>
+  <section class="unit-head"><p class="eyebrow">녹음 대본</p><h1>녹음 대본</h1><p class="goal">모두 ${SCRIPT.length}개 파일 (남자 ${m}개, 여자 ${f}개)</p></section>
   <article class="gcard guide"><h3>녹음 방법</h3><ul>
     <li>파일 하나에 한 줄만 녹음하고, 파일 이름은 <b>아이디</b>로 저장해요. 예: <code>u01_d01.mp3</code></li>
     <li>앞뒤에 0.5초 정도 조용한 부분을 남겨요.</li>

@@ -300,7 +300,7 @@ window.UNITS = [
     {q:'화장실은 어디에 있어요?',o:['은행 앞','편의점 옆','역 뒤'],a:1},
     {q:'은행 앞에서 어느 쪽으로 가요?',o:['왼쪽','오른쪽','쭉'],a:0}
   ],
-  read:{type:'sign', title:'지하철역 안내판', items:['← 1번 출구 · 2번 출구','→ 화장실','↑ 엘리베이터 · 3번 출구'],
+  read:{type:'sign', title:'지하철역 안내판', items:['← 1번 출구, 2번 출구','→ 화장실','↑ 엘리베이터, 3번 출구'],
     q:[{q:'화장실은 어느 쪽이에요?',o:['왼쪽','오른쪽','앞'],a:1},{q:'1번 출구는 어느 쪽이에요?',o:['왼쪽','오른쪽','앞'],a:0}]},
   write:{order:[['화장실이','어디에','있어요?'],['왼쪽으로','가세요.']], dict:['화장실','은행']}
 },
@@ -498,11 +498,11 @@ window.VOCAB = [
 // ---------- 보여주기 카드: 화면을 그대로 보여 주는 문장 ----------
 // [문장, 그림, 짧은 영어 뜻(여행자가 고를 수 있게)]
 window.CARDS = [
-  {id:'shop', name:'가게 · 편의점', img:'🏪', items:[['이거 얼마예요?','🏷️','How much is this?'],['이거 주세요.','👉','I’ll take this.'],['카드 돼요?','💳','Can I pay by card?'],['봉투 주세요.','🛍️','A bag, please.'],['영수증 주세요.','🧾','Receipt, please.'],['더 큰 거 있어요?','↔️','Do you have a bigger one?']]},
-  {id:'food', name:'식당 · 카페', img:'🍽️', items:[['메뉴판 주세요.','📋','Menu, please.'],['이거 하나 주세요.','☝️','One of this, please.'],['안 맵게 해 주세요.','🌶️','Not spicy, please.'],['물 주세요.','💧','Water, please.'],['포장해 주세요.','🥡','To go, please.'],['계산해 주세요.','💳','Check, please.']]},
-  {id:'road', name:'길 · 교통', img:'🚕', items:[['여기로 가 주세요.','📍','Please take me here.'],['여기에서 내려 주세요.','🚪','Let me off here.'],['화장실 어디예요?','🚻','Where is the restroom?'],['지하철역 어디예요?','🚇','Where is the subway station?'],['여기가 어디예요?','🗺️','Where am I?']]},
+  {id:'shop', name:'가게, 편의점', img:'🏪', items:[['이거 얼마예요?','🏷️','How much is this?'],['이거 주세요.','👉','I’ll take this.'],['카드 돼요?','💳','Can I pay by card?'],['봉투 주세요.','🛍️','A bag, please.'],['영수증 주세요.','🧾','Receipt, please.'],['더 큰 거 있어요?','↔️','Do you have a bigger one?']]},
+  {id:'food', name:'식당, 카페', img:'🍽️', items:[['메뉴판 주세요.','📋','Menu, please.'],['이거 하나 주세요.','☝️','One of this, please.'],['안 맵게 해 주세요.','🌶️','Not spicy, please.'],['물 주세요.','💧','Water, please.'],['포장해 주세요.','🥡','To go, please.'],['계산해 주세요.','💳','Check, please.']]},
+  {id:'road', name:'길, 교통', img:'🚕', items:[['여기로 가 주세요.','📍','Please take me here.'],['여기에서 내려 주세요.','🚪','Let me off here.'],['화장실 어디예요?','🚻','Where is the restroom?'],['지하철역 어디예요?','🚇','Where is the subway station?'],['여기가 어디예요?','🗺️','Where am I?']]},
   {id:'stay', name:'숙소', img:'🏨', items:[['체크인할게요.','🛎️','I’d like to check in.'],['와이파이 비밀번호가 뭐예요?','📶','What is the Wi-Fi password?'],['짐 좀 맡겨 주세요.','🧳','Can you keep my luggage?'],['방이 너무 추워요.','🥶','My room is too cold.']]},
-  {id:'help', name:'도움 · 긴급', img:'🆘', items:[['도와주세요!','🆘','Help me, please!'],['한국어를 잘 못해요.','🙏','I don’t speak Korean well.'],['천천히 말해 주세요.','🐢','Please speak slowly.'],['병원에 가고 싶어요.','🏥','I need to go to a hospital.'],['길을 잃었어요.','🧭','I’m lost.'],['경찰을 불러 주세요.','🚓','Please call the police.']], note:'긴급 전화: 경찰 112 · 소방, 구급차 119 · 외국인 안내 1330'},
+  {id:'help', name:'도움, 긴급', img:'🆘', items:[['도와주세요!','🆘','Help me, please!'],['한국어를 잘 못해요.','🙏','I don’t speak Korean well.'],['천천히 말해 주세요.','🐢','Please speak slowly.'],['병원에 가고 싶어요.','🏥','I need to go to a hospital.'],['길을 잃었어요.','🧭','I’m lost.'],['경찰을 불러 주세요.','🚓','Please call the police.']], note:'긴급 전화: 경찰 112 / 소방, 구급차 119 / 외국인 안내 1330'},
   {id:'staff', name:'직원이 쓰는 말', img:'🧑‍🍳', items:[['어서 오세요.','👋','Welcome.'],['봉투 필요하세요?','🛍️','Do you need a bag?'],['카드로 하세요?','💳','Paying by card?'],['드시고 가세요?','🍽️','For here?'],['잠시만 기다려 주세요.','⏳','Please wait a moment.'],['감사합니다. 안녕히 가세요.','🙏','Thank you. Goodbye.']], note:'가게에서 일하는 사람이 손님에게 보여 줄 수 있어요.'}
 ];
 
@@ -569,17 +569,17 @@ window.buildScript = function(){
   const pad = n => String(n).padStart(2,'0');
   const rows = [];
   const H = window.HANGUL;
-  H.vowels.forEach((x,i)=>rows.push({id:'h_v'+pad(i+1), spk:'F', text:x[1], group:'한글 · 모음', note:'글자 소리만 (모음 '+x[0]+')'}));
-  H.consonants.forEach((x,i)=>rows.push({id:'h_c'+pad(i+1), spk:'F', text:x[1], group:'한글 · 자음', note:'글자 소리만 (자음 '+x[0]+' + ㅏ)'}));
-  H.doubles.forEach((x,i)=>rows.push({id:'h_d'+pad(i+1), spk:'F', text:x[1], group:'한글 · 쌍자음', note:'글자 소리만 (쌍자음 '+x[0]+' + ㅏ)'}));
-  H.finals.forEach((x,i)=>rows.push({id:'h_f'+pad(i+1), spk:'F', text:x[1], group:'한글 · 받침', note:'받침 '+x[0]+' 소리가 잘 들리게'}));
-  H.signs.forEach((x,i)=>rows.push({id:'h_s'+pad(i+1), spk:'F', text:x[0], group:'한글 · 간판 읽기', note:'간판 글자를 또박또박'}));
+  H.vowels.forEach((x,i)=>rows.push({id:'h_v'+pad(i+1), spk:'F', text:x[1], group:'한글 (모음)', note:'글자 소리만 (모음 '+x[0]+')'}));
+  H.consonants.forEach((x,i)=>rows.push({id:'h_c'+pad(i+1), spk:'F', text:x[1], group:'한글 (자음)', note:'글자 소리만 (자음 '+x[0]+' + ㅏ)'}));
+  H.doubles.forEach((x,i)=>rows.push({id:'h_d'+pad(i+1), spk:'F', text:x[1], group:'한글 (쌍자음)', note:'글자 소리만 (쌍자음 '+x[0]+' + ㅏ)'}));
+  H.finals.forEach((x,i)=>rows.push({id:'h_f'+pad(i+1), spk:'F', text:x[1], group:'한글 (받침)', note:'받침 '+x[0]+' 소리가 잘 들리게'}));
+  H.signs.forEach((x,i)=>rows.push({id:'h_s'+pad(i+1), spk:'F', text:x[0], group:'한글 (간판 읽기)', note:'간판 글자를 또박또박'}));
   window.UNITS.forEach((u,ui)=>{
     const g = (ui+1)+'과 '+u.title;
-    u.words.forEach((w,i)=>rows.push({id:u.id+'_w'+pad(i+1), spk:'M', text:w[0], group:g+' · 단어', note:'단어만 또박또박'}));
-    u.dialog.forEach((d,i)=>rows.push({id:u.id+'_d'+pad(i+1), spk:d[0], text:d[1], group:g+' · 대화', note:u.speakers[d[0]]+' 역할'}));
+    u.words.forEach((w,i)=>rows.push({id:u.id+'_w'+pad(i+1), spk:'M', text:w[0], group:g+' (단어)', note:'단어만 또박또박'}));
+    u.dialog.forEach((d,i)=>rows.push({id:u.id+'_d'+pad(i+1), spk:d[0], text:d[1], group:g+' (대화)', note:u.speakers[d[0]]+' 역할'}));
   });
-  (window.VOCAB||[]).forEach(c=>c.words.forEach((w,i)=>rows.push({id:'v_'+c.id+'_'+pad(i+1), spk:'F', text:w[0], group:'단어장 · '+c.name, note:'단어만 또박또박'})));
-  (window.CARDS||[]).forEach(c=>c.items.forEach((x,i)=>rows.push({id:'c_'+c.id+'_'+pad(i+1), spk:c.id==='staff'?'M':'F', text:x[0], group:'보여주기 카드 · '+c.name, note:'천천히, 또렷하게'})));
+  (window.VOCAB||[]).forEach(c=>c.words.forEach((w,i)=>rows.push({id:'v_'+c.id+'_'+pad(i+1), spk:'F', text:w[0], group:'단어장 ('+c.name+')', note:'단어만 또박또박'})));
+  (window.CARDS||[]).forEach(c=>c.items.forEach((x,i)=>rows.push({id:'c_'+c.id+'_'+pad(i+1), spk:c.id==='staff'?'M':'F', text:x[0], group:'보여주기 카드 ('+c.name+')', note:'천천히, 또렷하게'})));
   return rows;
 };
