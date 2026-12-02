@@ -214,7 +214,7 @@ const wid=(u,i)=>u.id+'_w'+pad(i+1), did=(u,i)=>u.id+'_d'+pad(i+1);
 function secWords(el,u){
   const heard=new Set();
   el.innerHTML=`<div class="row"><p class="muted">단어를 누르면 소리가 나와요. 모든 단어를 들어 보세요.</p><button class="btn primary sm" data-all>모두 듣기</button></div>
-  <div class="wgrid">${u.words.map((w,i)=>`<button class="wcard" data-i="${i}"><span class="emo" aria-hidden="true">${w[1]}</span><b>${esc(w[0])}</b></button>`).join('')}</div>`;
+  <div class="wgrid">${u.words.map((w,i)=>`<button class="wcard" data-i="${i}"><span class="emo" aria-hidden="true">${w[1]}</span><span class="wt"><b>${esc(w[0])}</b>${(u.sit||[]).includes(w[0])?'<small class="sit">상황 어휘</small>':''}</span></button>`).join('')}</div>${(u.sit||[]).length?'<p class="muted note-sit">‘상황 어휘’는 1급보다 어렵지만 이 상황에서 꼭 필요한 말이에요.</p>':''}`;
   const one=async i=>{const c=el.querySelector(`[data-i="${i}"]`);c.classList.add('on');await Sound.play(wid(u,i),u.words[i][0],'M');c.classList.remove('on');c.classList.add('heard');heard.add(i);if(heard.size===u.words.length){mark(u.id,'words');seedWords(u);}};
   el.querySelectorAll('.wcard').forEach(c=>c.onclick=()=>{Sound.stop();one(+c.dataset.i);});
   el.querySelector('[data-all]').onclick=async()=>{Sound.stop();const my=token;for(let i=0;i<u.words.length;i++){if(token!==my)return;await one(i);await wait(350);}};
