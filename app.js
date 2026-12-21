@@ -110,10 +110,13 @@ const ONLY=window.KFS_ONLY||null;
 let board=null, hSec='listen', hTouched=false;
 if(ONLY){const q=new URLSearchParams(location.search).get('sec');if(q)hSec=q;}
 const H_SECS=[['listen','글자 듣기'],['signs','간판 읽기'],['contrast','소리 구별'],['pick','듣고 고르기'],['make','글자 만들기'],['write','쓰기 교정']];
+// 교재 QR에 ?sec=listen 처럼 파트가 들어 있으면 그 파트만 보여 줌 (다른 활동은 교재 종이에서)
+const H_PART=ONLY?H_SECS.find(s=>s[0]===hSec&&new URLSearchParams(location.search).get('sec')===hSec):null;
+if(ONLY&&!H_SECS.some(s=>s[0]===hSec))hSec='listen';
 function hangul(){
   $('#app').innerHTML=`${ONLY?'':'<header class="bar"><a href="#" class="back">← 처음으로</a></header>'}
-  <section class="unit-head"><p class="eyebrow">${ONLY?'일주일 단기 완성 여행 한국어: ㄱㄴㄷ 배우기':'한글 기초'}</p><h1>${ONLY?'ㄱㄴㄷ 쓰고 말하기':'한글 익히기'}</h1><p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p></section>
-  <nav class="chips" id="secs">${H_SECS.map(s=>`<button data-h="${s[0]}" aria-pressed="${s[0]===hSec}">${s[1]}</button>`).join('')}</nav>
+  <section class="unit-head"><p class="eyebrow">${ONLY?'일주일 단기 완성 여행 한국어: ㄱㄴㄷ 배우기':'한글 기초'}</p><h1>${H_PART?H_PART[1]:ONLY?'ㄱㄴㄷ 쓰고 말하기':'한글 익히기'}</h1>${H_PART?'':'<p class="goal">자음과 모음의 소리를 듣고, 글자를 만들고, 바르게 써요.</p>'}</section>
+  ${H_PART?'':`<nav class="chips" id="secs">${H_SECS.map(s=>`<button data-h="${s[0]}" aria-pressed="${s[0]===hSec}">${s[1]}</button>`).join('')}</nav>`}
   <section id="sec" class="sec"></section>`;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hSec=b.dataset.h;hTouched=true;Sound.stop();if(board){board.destroy();board=null;}hangul();});
   const el=$('#sec');
@@ -139,7 +142,7 @@ function hangul(){
     next();
   }
   if(hSec==='listen'){
-    const grp=[['모음',H.vowels,'h_v'],['자음',H.consonants,'h_c'],['쌍자음',H.doubles,'h_d'],['받침',H.finals,'h_f']];
+    const grp=[['모음',[...H.vowels,['ㅐ','애'],['ㅔ','에']],'h_v'],['자음',H.consonants,'h_c'],['쌍자음',H.doubles,'h_d'],['받침',H.finals,'h_f']];
     el.innerHTML=`<p class="muted">글자를 누르면 소리가 나와요. 자음은 ㅏ와 같이 읽어요.</p>`+grp.map(([n,list,pre])=>`<h3>${n}</h3><div class="lgrid">${list.map((x,i)=>`<button class="lcard" data-id="${pre}${pad(i+1)}" data-t="${x[1]}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>`).join('');
     el.querySelectorAll('.lcard').forEach(b=>b.onclick=async()=>{Sound.stop();b.classList.add('on');await Sound.play(b.dataset.id,b.dataset.t,'F');b.classList.remove('on');});
   }
