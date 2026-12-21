@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="일주일 단기 완성 여행 한국어 4과 맛있어요 - 대화 듣고 따라 말하기">
+<title>여행 한국어 4과 맛있어요 듣기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f3f8fc; --surface:#ffffff; --ink:#1f2a2e; --muted:#5d6a6f; --line:#d8e4ee;
+  --blue:#0e6ca5; --blue-soft:#e3f0fa; --band:#5aa5e3; --teal:#105d59;
+  --a:#2c6db3; --a-soft:#e4eefa; --b:#c2410c; --b-soft:#fdebe1; --good:#1d8657; --bad:#c2410c;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12181d; --surface:#1b2329; --ink:#e9eef0; --muted:#9aa8ad; --line:#2d3a43;
+  --blue:#7cc0f0; --blue-soft:#1a2c3a; --band:#2f6c9e; --teal:#5cc4bc;
+  --a:#7fb0ef; --a-soft:#1d2a3b; --b:#ff9d6c; --b-soft:#3a251c; --good:#4fc68e; --bad:#ff9d6c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181d; --surface:#1b2329; --ink:#e9eef0; --muted:#9aa8ad; --line:#2d3a43;
+  --blue:#7cc0f0; --blue-soft:#1a2c3a; --band:#2f6c9e; --teal:#5cc4bc;
+  --a:#7fb0ef; --a-soft:#1d2a3b; --b:#ff9d6c; --b-soft:#3a251c; --good:#4fc68e; --bad:#ff9d6c; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:17px;line-height:1.6;word-break:keep-all}
+header.band{background:linear-gradient(100deg,#55a1e0,#74b6ec);color:#fff;padding:22px max(16px,env(safe-area-inset-left,0px)) 20px;border-bottom:6px solid #d3ebff}
+header.band div{max-width:520px;margin:0 auto}
+header.band p{margin:0;font-size:.82rem;font-weight:700;opacity:.92}
+header.band h1{margin:2px 0 0;font-size:1.8rem;line-height:1.25}
+main{max-width:520px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h2{margin:0;font-size:1.25rem;line-height:1.3}
+p{margin:0}
+.lead{color:var(--blue);font-weight:700}
+.en{color:var(--muted);font-size:.86rem;display:block;font-weight:400}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px;font-weight:700;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:60px;justify-content:center}
+.mode small{font-weight:400;font-size:.72rem;color:var(--muted)}
+.mode[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.lines{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.line{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;text-align:left;background:none;width:100%}
+.line .who{font-size:.8rem;font-weight:700;padding:3px 0;border-radius:8px;text-align:center}
+.line.a .who{background:var(--a-soft);color:var(--a)}
+.line.b .who{background:var(--b-soft);color:var(--b)}
+.line .say{font-size:1.08rem;font-weight:500}
+.line.now{border-color:var(--band);background:var(--blue-soft)}
+.line.hide .say b{filter:blur(6px)}
+.line.turn .say::after{content:"지금 말해 보세요!  Your turn";display:block;font-size:.8rem;font-weight:700;color:var(--b)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--blue);color:#fff;min-height:48px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 6px;font-weight:700;min-height:52px}
+.opt.right{border-color:var(--good);color:var(--good)}
+.opt.wrong{opacity:.45;text-decoration:line-through}
+.fb{min-height:1.4em;font-weight:700;font-size:.92rem}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+.speed{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.speed button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:.85rem}
+.speed button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);font-weight:700}
+nav.others{display:flex;flex-wrap:wrap;gap:8px}
+nav.others a{color:var(--blue);font-weight:700;font-size:.88rem;text-decoration:none;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--surface)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<header class="band"><div><p>일주일 단기 완성 여행 한국어 · 4과</p><h1>맛있어요</h1></div></header>
+<main id="app"></main>
+<script>
+(function(){
+/* 녹음 파일(audio/아이디.mp3)이 audio/manifest.json에 있으면 그 파일을, 없으면 기기 음성을 씀
+   줄: [목소리(a|b), 말하는 사람, 한국어, 영어]  · 목소리 a와 b는 높낮이를 달리해 두 사람을 구별 */
+const SCENES={
+  e1:{ex:1,no:'표현 1',title:'N + (수량 + 개) + 주세요',en:'Please give me \u2026',lines:[
+    ['b','손님','라면 한 개 주세요.','One ramyeon, please.'],
+    ['b','손님','떡볶이 두 개 주세요.','Two tteokbokki, please.'],
+    ['b','손님','김밥 세 개 주세요.','Three gimbap, please.'],
+    ['b','손님','냉면 네 개 주세요.','Four naengmyeon, please.'],
+    ['b','손님','그릇 다섯 개 주세요.','Five bowls, please.']]},
+  e2:{ex:1,no:'표현 2',title:'N + 좀 더 주세요',en:'Some more \u2026, please.',lines:[
+    ['b','손님','물 좀 더 주세요.','Some more water, please.'],
+    ['b','손님','반찬 좀 더 주세요.','More side dishes, please.']]},
+  e3:{ex:1,no:'표현 3',title:'계산해 주세요',en:'The bill, please.',lines:[
+    ['b','손님','계산해 주세요.','The bill, please.']]},
+  d1a:{no:'대화 1 · 01',title:'식당에 들어가요',en:'Entering a restaurant',who:'직원과 손님이',lines:[
+    ['a','직원','몇 분이세요?','How many people?'],
+    ['b','손님','두 명이에요.','Two people.'],
+    ['a','직원','네, 이쪽으로 오세요.','Okay, please come this way.']]},
+  d1b:{no:'대화 1 · 02',title:'음식을 주문해요',en:'Ordering food',who:'직원과 손님이',lines:[
+    ['a','직원','주문하시겠어요?','Are you ready to order?'],
+    ['b','손님','김밥 하나 주세요.','One gimbap, please.'],
+    ['a','직원','드시고 가시나요?','For here?'],
+    ['b','손님','네, 먹고 갈게요.','Yes, for here.']]},
+  d2a:{no:'대화 2 · 01',title:'음식을 더 요청해요',en:'Asking for more',who:'손님과 직원이',lines:[
+    ['b','손님','저기요! 반찬 좀 더 주세요.','Excuse me! More side dishes, please.'],
+    ['a','직원','네, 알겠습니다.','Okay, certainly.']]},
+  d2b:{no:'대화 2 · 02',title:'계산해요',en:'Paying the bill',who:'손님과 직원이',lines:[
+    ['b','손님','계산할게요.','I\u2019d like to pay.'],
+    ['a','직원','모두 만 오천 원입니다.','That\u2019s 15,000 won in total.'],
+    ['b','손님','카드로 계산할게요.','I\u2019ll pay by card.']]},
+  d2c:{no:'대화 2 · 03',title:'음식을 포장해요',en:'Getting food to go',who:'손님과 직원이',lines:[
+    ['b','손님','포장해 주세요.','Please pack it to go.'],
+    ['a','직원','네, 알겠습니다.','Okay, certainly.']]}
+};
+const VOCAB=[
+  ['식탁에서',[['숟가락','spoon'],['젓가락','chopsticks'],['그릇','bowl'],['물','water'],['반찬','side dishes']]],
+  ['음식 1',[['삼겹살','grilled pork belly'],['김밥','gimbap'],['떡볶이','spicy rice cakes'],['비빔밥','bibimbap'],['불고기','bulgogi']]],
+  ['음식 2',[['삼계탕','ginseng chicken soup'],['전','savory pancake'],['김치찌개','kimchi stew'],['라면','instant noodles'],['냉면','cold noodles']]]
+];
+const ID={};
+Object.entries(SCENES).forEach(([k,d])=>d.lines.forEach((l,i)=>{ID[k+i]='t4b_'+k+'_'+(i+1);}));
+VOCAB.forEach((g,gi)=>g[1].forEach((w,wi)=>ID['v'+gi+'_'+wi]='t4b_v_'+(gi+1)+'_'+(wi+1)));
+
+let rate=0.85, token=0, cur=null;const rec=new Set();
+const ready=fetch('audio/manifest.json').then(r=>r.ok?r.json():[]).then(a=>(a||[]).forEach(x=>rec.add(x))).catch(()=>{});
+function stop(){token++;try{speechSynthesis.cancel();}catch(e){} if(cur){try{cur.pause();}catch(e){} cur=null;}}
+function tts(text,v){return new Promise(res=>{try{
+  if(!('speechSynthesis' in window))return res();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=rate;
+  const vs=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang||''));
+  if(vs.length){const re=v==='a'?/male|남|injoon|hyunsu|minsu/i:/female|여|sunhi|heami|yuna|seoyeon/i;u.voice=vs.find(x=>re.test(x.name))||vs[0];}
+  u.pitch=v==='a'?0.8:1.2;let done=false;const fin=()=>{if(!done){done=true;res();}};
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,2000+text.length*300/rate);
+}catch(e){res();}});}
+function file(id){return new Promise((res,rej)=>{const a=new Audio('audio/'+id+'.mp3');a.playbackRate=rate/0.85;cur=a;a.onended=()=>res();a.onerror=()=>rej();a.play().catch(rej);});}
+async function say(id,text,v){await ready;if(id&&rec.has(id)){try{await file(id);return;}catch(e){}}await tts(text,v);}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const HELP={all:'처음부터 끝까지 들어요. 문장을 누르면 그 문장만 들려요.  Tap a sentence to hear it again.',
+  shadow:'한 문장을 듣고, 쉬는 시간에 똑같이 따라 말해요.  After each sentence, repeat it aloud.',
+  role:'한 사람의 말만 나와요. 가려진 문장은 여러분이 말해 보세요.  You say the hidden lines.'};
+function sceneCard(k){
+  const d=SCENES[k];
+  return `<section class="card" id="sec-${k}" data-k="${k}">
+    <div><span class="tag">${d.no}</span><h2>${d.title}</h2><span class="en">${d.en}</span></div>
+    ${d.ex?'':`<p class="lead">${d.who} 대화하는 음성<span class="en">Listen to the conversation.</span></p>`}
+    <div class="modes">${[['all','전체 듣기','Listen'],['shadow','따라 말하기','Repeat'],['role','역할 연습','Role-play']].filter(m=>!d.ex||m[0]!=='role').map((m,i)=>`<button class="mode" data-mode="${m[0]}" aria-pressed="${i===0}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
+    <p class="en" data-help></p>
+    <ol class="lines">${d.lines.map((l,i)=>`<li><button class="line ${l[0]}" data-i="${i}"><span class="who">${esc(l[1])}</span><span class="say"><b>${esc(l[2])}</b><span class="en">${esc(l[3])}</span></span></button></li>`).join('')}</ol>
+    <div class="bar"><button class="btn" data-play>▶ 시작 Start</button><button class="btn ghost" data-stop>■ 멈춤 Stop</button></div>
+  </section>`;
+}
+function bind(sec){
+  const k=sec.dataset.k,d=SCENES[k];let mode='all';
+  const me=d.lines.some(l=>l[1]==='에밀리')?'에밀리':'손님';
+  const help=sec.querySelector('[data-help]');const setHelp=()=>{help.textContent=mode==='role'?`‘${me}’의 말이 가려져요. 여러분이 ${me}가 되어 말해 보세요.  You are ${me==='에밀리'?'Emily':'the guest'}.`:HELP[mode];};setHelp();
+  const clear=()=>sec.querySelectorAll('.line').forEach(x=>x.classList.remove('now','turn'));
+  sec.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{stop();clear();mode=b.dataset.mode;sec.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));setHelp();
+    sec.querySelectorAll('.line').forEach((x,i)=>x.classList.toggle('hide',mode==='role'&&d.lines[i][1]===me));});
+  sec.querySelectorAll('button.line').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,l=d.lines[i];stop();clear();b.classList.add('now');const t=token;await say(ID[k+i],l[2],l[0]);if(t===token)b.classList.remove('now');});
+  sec.querySelector('[data-stop]').onclick=()=>{stop();clear();};
+  sec.querySelector('[data-play]').onclick=async()=>{
+    stop();clear();const t=token;
+    for(let i=0;i<d.lines.length;i++){
+      const l=d.lines[i];if(t!==token)return;
+      const b=sec.querySelector(`button.line[data-i="${i}"]`);clear();b.classList.add('now');b.scrollIntoView({block:'nearest',behavior:'smooth'});
+      if(mode==='role'&&l[1]===me){b.classList.add('turn');await wait(1600+l[2].length*280/rate);if(t!==token)return;}
+      else{await say(ID[k+i],l[2],l[0]);if(t!==token)return;
+        if(mode==='shadow'){b.classList.add('turn');await wait(900+l[2].length*300/rate);}else await wait(350);}
+    }
+    if(t===token)clear();
+  };
+}
+function vocabCard(){
+  return `<section class="card" id="sec-v1"><div><span class="tag">단어 배우기</span><h2>단어를 듣고 따라 읽어요</h2><span class="en">Tap a word to hear it. Then say it aloud.</span></div>
+  ${VOCAB.map((g,gi)=>`<div style="display:flex;flex-direction:column;gap:6px"><p class="lead">${g[0]}</p><div class="opts">${g[1].map((w,wi)=>`<button class="opt" data-v="${gi}_${wi}">${esc(w[0])}<span class="en">${esc(w[1])}</span></button>`).join('')}</div></div>`).join('')}
+  <div class="bar"><button class="btn" data-vall>▶ 전체 듣기 Play all</button><button class="btn ghost" data-stop>■ 멈춤 Stop</button></div></section>`;
+}
+function bindVocab(sec){
+  const all=[...sec.querySelectorAll('[data-v]')];
+  const play=async b=>{const [gi,wi]=b.dataset.v.split('_').map(Number);all.forEach(x=>x.classList.remove('right'));b.classList.add('right');await say(ID['v'+gi+'_'+wi],VOCAB[gi][1][wi][0],'b');b.classList.remove('right');};
+  all.forEach(b=>b.onclick=()=>{stop();play(b);});
+  sec.querySelector('[data-vall]').onclick=async()=>{stop();const t=token;for(const b of all){if(t!==token)return;await play(b);if(t!==token)return;await wait(1300);}};
+  sec.querySelector('[data-stop]').onclick=()=>{stop();all.forEach(x=>x.classList.remove('right'));};
+}
+const NAMES=Object.assign({v1:'단어 듣기'},...Object.entries(SCENES).map(([k,d])=>({[k]:d.no+' '+d.title})));
+function render(){
+  stop();
+  const h=location.hash.slice(1);const only=NAMES[h]?h:null;
+  const show=only?[only]:Object.keys(NAMES);
+  document.getElementById('app').innerHTML=`
+    <div class="speed" role="group" aria-label="속도">속도 Speed <button data-r="0.7">천천히 Slow</button><button data-r="0.85">보통 Normal</button></div>
+    ${show.map(k=>k==='v1'?vocabCard():sceneCard(k)).join('')}`;
+  document.querySelectorAll('[data-k]').forEach(bind);
+  const v=document.getElementById('sec-v1');if(v)bindVocab(v);
+  document.querySelectorAll('[data-r]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.r===rate);b.onclick=()=>{rate=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));};});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);
+if(window.speechSynthesis)try{speechSynthesis.getVoices();}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
